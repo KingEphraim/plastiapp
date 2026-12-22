@@ -1,6 +1,7 @@
 from flask import Blueprint, json, request, session, jsonify
 from models.user_settings import UserSettingsManager
 from models.apiconnector import send_api_request
+from models.gateway_endpoint import InvalidGatewayEndpoint, resolve_gateway_endpoint
 from models.databaselog import add_item_to_database,update_item_in_database
 from models.handleRecaptcha import verify_recaptcha
 from models.invoiceDB import modify_invoice
@@ -57,7 +58,14 @@ def sendtocardknox():
     transactionData = {k: v for k, v in transactionData.items() if v is not None and v != ''}
 
     
-    lbendpoint = settings.get('lbendpoint') or config['lbendpoint']
+    # The xKey is sent to this host, so re-check it here: values saved before
+    # validation existed may still be in the database.
+    # The device calls use a fixed URL, so they don't need it.
+    if datafromuser['tranzType'] not in ('createdevice', 'cloudIM'):
+        try:
+            lbendpoint = resolve_gateway_endpoint(settings.get('lbendpoint'), config)
+        except InvalidGatewayEndpoint as e:
+            return jsonify({'status': 'fail', 'message': str(e)}), 400
 
     db_invoice_id = datafromuser.get('dbinvoiceid')  
     

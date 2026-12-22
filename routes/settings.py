@@ -1,6 +1,10 @@
-from flask import Blueprint, session, jsonify, request, render_template, redirect, url_for
+from flask import Blueprint, json, session, jsonify, request, render_template, redirect, url_for
+from models.gateway_endpoint import InvalidGatewayEndpoint, resolve_gateway_endpoint
 from models.user_settings import users_collection
 from pymongo.errors import OperationFailure
+
+with open('config.json') as f:
+    config = json.load(f)
 
 settings_bp = Blueprint('settings', __name__)
 
@@ -55,6 +59,12 @@ def save_settings():
     # Check if "key" is in settings_data and is empty, then remove it
     if 'key' in settings_data and not settings_data['key']:
         del settings_data['key']
+
+    if settings_data.get('lbendpoint'):
+        try:
+            settings_data['lbendpoint'] = resolve_gateway_endpoint(settings_data['lbendpoint'], config)
+        except InvalidGatewayEndpoint as e:
+            return jsonify({'status': 'fail', 'message': str(e)}), 400
 
     try:
         # Check if username is updated
