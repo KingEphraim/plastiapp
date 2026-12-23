@@ -1,6 +1,7 @@
 from pymongo import MongoClient
 from bson.objectid import ObjectId
 import json
+from models.redact import redact
 from models.mylogs import add_to_log  # Assuming 'mylogs.py' contains your logging function
 
 # Load configuration
@@ -23,6 +24,9 @@ def add_item_to_database(item):
     Returns:
         str: The ID of the inserted document.
     """
+    # Never store or log keys, cardholder data or personal data
+    item = redact(item)
+    client = None
     try:
         # Get the database client and the database instance
         client, db = get_db()
@@ -59,6 +63,8 @@ def update_item_in_database(document_id, additional_data):
     Returns:
         dict: The result of the update operation.
     """
+    additional_data = redact(additional_data)
+    client = None
     try:
         # Get the database client and the database instance
         client, db = get_db()

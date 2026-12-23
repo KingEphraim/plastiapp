@@ -6,7 +6,6 @@ ebtresponse__bp = Blueprint('ebtresponse', __name__)
 def ebtresponse():
     # Extract response data (for POST requests)
     response_data = request.form.to_dict() if request.method == 'POST' else {}
-    print(response_data)
 
     # Determine the correct origin based on the host
     is_local = request.host.startswith('127.0.0.1') or request.host.startswith('localhost')

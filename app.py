@@ -8,6 +8,7 @@ import boto3
 from botocore.exceptions import ClientError
 import uuid
 from models.mylogs import add_to_log
+from models.redact import redact
 from models.user_settings import UserSettingsManager
 
 from routes.main import main_bp
@@ -81,10 +82,8 @@ def webhookpin():
 
         sorted_dict = dict(sorted(pairs.items(), key=lambda item: item[0]))
         values_string = ''.join([str(value) for value in sorted_dict.values()])
-        print(values_string)
         values_string_pin = values_string + pin
         md5_hash = hashlib.md5(values_string_pin.encode()).hexdigest()
-        print(md5_hash)
         # process the form data and return a response
         return jsonify(md5_hash)
     else:
@@ -172,7 +171,6 @@ def process_data():
 def receipt():
     # Get all the query parameters
     params = request.args
-    print(request.args)
     # Create an empty list to store the HTML for each parameter
     fields = []
 
@@ -191,9 +189,8 @@ def receipt():
 @app.route('/challenge', methods=['POST'])
 def challenge():
     data = request.get_data(as_text=True)
-    add_to_log(f'Challenge data: {data}')
     if data:
-        add_to_log(f'Challenge data: {data}')
+        add_to_log(f'Challenge received: {len(data)} characters')
         return data, 200
     else:
         add_to_log('Challenge data is empty')
@@ -210,21 +207,17 @@ def handle_slackrefnum():
 
     userid = request.form.get('user_id')
     refnum = request.form.get('text')
-    print(userid)
 
     url = f"https://slack.com/api/users.info?user={userid}&pretty=1"
     payload = {}
     headers = {'Authorization': f'Bearer {config["slackauth"]}'}
     response = requests.request("GET", url, headers=headers, data=payload)
-    print(response.text)
     responseparse = json.loads(response.text)
     email = responseparse["user"]["profile"]["email"]
-    print(email)
     url = f"https://x1.cardknox.com/report/rptpwd/{refnum}?xemail={email}"
     payload = {}
     headers = {}
     response = requests.request("GET", url, headers=headers, data=payload)
-    print(response.text)
     print(response.status_code)
     if response.status_code == 200:
         if response.text == "OK":
@@ -247,7 +240,6 @@ def bulk():
 @app.route('/bulk_csv', methods=['POST'])
 def bulk_csv():
     data = request.form
-    print(data)  # Print the data
     url = request.form['url']
     email = request.form['email']
     csv_file = request.files['csvfile']
@@ -288,7 +280,7 @@ def bulk_csv():
             for key, value in data_dict.items():
                 message_body = str(value)
                 message_deduplication_id = str(uuid.uuid4())
-                add_to_log(f'Transaction # {key} Data: {value} Message_deduplication_id: {message_deduplication_id}')
+                add_to_log(f'Transaction # {key} Data: {redact(value)} Message_deduplication_id: {message_deduplication_id}')
                 result = queue.send_message(MessageBody=message_body, MessageGroupId=message_group_id, MessageDeduplicationId=message_deduplication_id)  
                 add_to_log(f'Send_message result: {result}')
             responsedata = {'message': 'Form data and CSV file uploaded successfully', 'groupid': message_group_id}
