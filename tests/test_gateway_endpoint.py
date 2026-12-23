@@ -86,6 +86,14 @@ class GatewayEndpointTest(unittest.TestCase):
                 self.void(lbendpoint=saved)
                 self.assertEqual(self.send.call_args.kwargs['url'], f'https://{expected}/gatewayjson')
 
+    def test_key_not_returned_to_browser(self):
+        for settings in ({}, {'key': 'user-key'}):
+            r = self.void(command='cc:sale', **settings)
+            self.assertEqual(r.get_json()['ckRequest'], {'xCommand': 'cc:voidrefund'})
+            self.assertEqual(self.send.call_args.kwargs['jsonBody']['xkey'],
+                             settings.get('key', 'server-key'))
+            self.assertNotIn('-key', r.get_data(as_text=True))
+
     def test_device_calls_ignore_saved_endpoint(self):
         self.manager.return_value.user_settings = {
             'lbendpoint': 'evil.example', 'deviceSerialNumber': '1',

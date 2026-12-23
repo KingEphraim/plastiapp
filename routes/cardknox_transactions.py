@@ -326,4 +326,5 @@ def sendtocardknox():
         response = pollResponse
         update_item_in_database(document_id, {'pollResponse':response})
 
-    return jsonify({'ckRequest': tockdata, 'ckResponse': response,'status': 'success','message':'success'})
+    # tockdata holds the xKey, so return only the field the page needs
+    return jsonify({'ckRequest': {'xCommand': tockdata.get('xCommand')}, 'ckResponse': response,'status': 'success','message':'success'})

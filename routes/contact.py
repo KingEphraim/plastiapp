@@ -13,7 +13,6 @@ def contact_form():
         name = data.get('name')
         email = data.get('email')
         message = data.get('message')
-        print(data)
 
         try:
             # Attempt to send the email

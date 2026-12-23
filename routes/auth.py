@@ -34,7 +34,7 @@ def register():
                 # Check if all required fields are present
                 if not username or not useremail or not password or not recaptcha_response:
                     log_details = get_request_details()
-                    add_to_log(f"Registration failed: Missing fields. Data received: {datafromuser}. {log_details}")
+                    add_to_log(f"Registration failed: Missing fields. {log_details}")
                     return jsonify({'status': 'fail', 'message': 'Missing username, email, password, or reCAPTCHA token.'})
 
                 # Verify reCAPTCHA response and get the score
@@ -100,7 +100,7 @@ def login():
 
                 if not username or not password:
                     log_details = get_request_details()
-                    add_to_log(f"Login failed: Missing username or password. Data received: {datafromuser}. {log_details}")
+                    add_to_log(f"Login failed: Missing username or password. {log_details}")
                     return jsonify({'status': 'fail', 'message': 'Missing username or password.'})
 
                 # Query the database with a case-insensitive username

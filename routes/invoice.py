@@ -35,7 +35,6 @@ def listInvoices():
             invoice['payments'] = formatted_payments
         else:
             invoice['payments'] = []  
-    print(invoices)
     return jsonify(invoices)
 
 
@@ -85,8 +84,6 @@ def emailInvoice():
 
         
         if email and re.match(r'^[\w\.-]+@[\w\.-]+\.\w{2,}$', email):
-            print(f"Valid email: {email}")
-
                 # Determine the correct origin based on the host
             is_local = request.host.startswith('127.0.0.1') or request.host.startswith('localhost')
             base_url = 'http://127.0.0.1:5000' if is_local else 'https://app.cardknox.link'

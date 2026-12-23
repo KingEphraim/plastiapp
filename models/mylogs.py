@@ -2,6 +2,7 @@ import logging
 import boto3
 import watchtower
 import json
+from models.redact import mask_card_numbers
 
 # Load AWS configuration from the config file
 with open('config.json', 'r') as f:
@@ -38,4 +39,5 @@ logging.basicConfig(
 
 # Define a function to log messages
 def add_to_log(message):
-    logging.info(message)
+    # Backstop only: callers must redact structured data themselves
+    logging.info(mask_card_numbers(str(message)))
